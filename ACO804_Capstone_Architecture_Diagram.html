@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>ACO804 · Capstone Azure Security Architecture</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0f1117;font-family:'Segoe UI',system-ui,sans-serif;padding:32px 24px;min-height:100vh;}
+
+  .canvas{width:100%;max-width:1180px;margin:0 auto;background:#0f1117;padding:10px 0 32px;}
+
+  .diagram-title{text-align:center;color:#e2e8f0;font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .diagram-sub{text-align:center;color:#64748b;font-size:12px;margin-bottom:26px;letter-spacing:.04em;}
+
+  .legend{display:flex;gap:18px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;}
+  .leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;}
+  .leg-swatch{width:13px;height:13px;border-radius:2px;flex-shrink:0;}
+
+  .sub-shell{border:1.5px dashed #334155;border-radius:16px;padding:20px 20px 26px;position:relative;background:#111827;}
+  .sub-label{position:absolute;top:-12px;left:22px;background:#111827;padding:0 10px;font-size:10px;font-weight:600;color:#38bdf8;letter-spacing:.08em;text-transform:uppercase;}
+
+  .ctrl-row{display:flex;gap:10px;margin-bottom:16px;}
+  .ctrl-pill{flex:1;border-radius:8px;border:1.5px solid;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;}
+  .ctrl-pill .icon{font-size:22px;line-height:1;}
+  .ctrl-pill .name{font-size:10.5px;font-weight:700;letter-spacing:.04em;}
+  .ctrl-pill .detail{font-size:9px;color:#94a3b8;line-height:1.5;}
+  .pill-policy{background:#0c1a2e;border-color:#0ea5e9;color:#38bdf8;}
+  .pill-defender{background:#140d25;border-color:#a78bfa;color:#c4b5fd;}
+  .pill-monitor{background:#0e1e18;border-color:#34d399;color:#6ee7b7;}
+  .pill-rbac{background:#1a1208;border-color:#fbbf24;color:#fcd34d;}
+
+  .rg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .rg-box{border-radius:12px;border:1.5px solid;padding:14px 14px 16px;position:relative;}
+  .rg-label{position:absolute;top:-11px;left:14px;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:0 7px;border-radius:3px;}
+
+  .rg-network{background:#0b1929;border-color:#0284c7;}
+  .rg-network .rg-label{background:#0284c7;color:#fff;}
+  .rg-storage{background:#130d1e;border-color:#7c3aed;}
+  .rg-storage .rg-label{background:#7c3aed;color:#fff;}
+  .rg-vault{background:#1a1209;border-color:#d97706;}
+  .rg-vault .rg-label{background:#d97706;color:#fff;}
+
+  .vnet{border:1px dashed #0369a1;border-radius:8px;padding:9px 9px 11px;margin-top:8px;position:relative;background:#071524;}
+  .vnet-label{font-size:9px;color:#38bdf8;font-weight:600;margin-bottom:7px;letter-spacing:.04em;}
+
+  .subnet{border-radius:5px;border:1px solid #155e75;background:#0c2d3e;padding:6px 9px;margin-top:6px;}
+  .subnet-name{font-size:9.5px;color:#67e8f9;font-weight:600;}
+  .subnet-cidr{font-size:8.5px;color:#4ea8b8;margin-top:2px;}
+
+  .nsg{margin-top:7px;border-radius:5px;background:#1e0a0a;border:1px solid #dc2626;padding:7px 9px;}
+  .nsg-header{font-size:9.5px;font-weight:700;color:#f87171;margin-bottom:4px;}
+  .nsg-rule{font-size:8.5px;color:#fca5a5;margin-top:3px;display:flex;align-items:center;gap:5px;}
+  .nsg-rule::before{content:"⛔";font-size:9px;}
+  .nsg-allow{color:#86efac;}
+  .nsg-allow::before{content:"✅";font-size:9px;}
+
+  .svc{border-radius:8px;border:1px solid;padding:9px 11px;margin-top:9px;}
+  .svc-title{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+  .svc-prop{font-size:8.5px;color:#94a3b8;margin-top:3px;display:flex;align-items:flex-start;gap:5px;}
+  .svc-prop .dot{color:#10b981;flex-shrink:0;margin-top:1px;}
+  .svc-prop .dot-warn{color:#f59e0b;flex-shrink:0;margin-top:1px;}
+  .svc-prop .dot-lock{color:#a78bfa;flex-shrink:0;margin-top:1px;}
+  .svc-storage{background:#1a0d2e;border-color:#7c3aed;color:#c4b5fd;}
+  .svc-vault{background:#1c1508;border-color:#d97706;color:#fcd34d;}
+  .svc-vm{background:#071e14;border-color:#059669;color:#6ee7b7;}
+
+  .tag-strip{margin-top:11px;border-radius:6px;background:#0f1f11;border:1px dashed #166534;padding:6px 10px;}
+  .tag-label{font-size:8.5px;color:#4ade80;font-weight:600;margin-bottom:4px;letter-spacing:.04em;}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;}
+  .tag{background:#14532d;color:#86efac;border-radius:3px;padding:2px 6px;font-size:7.5px;font-weight:600;}
+
+  .policy-banner{margin-top:11px;border-radius:8px;border:1px solid #0369a1;background:#071525;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .pb-icon{font-size:17px;}
+  .pb-title{font-size:10.5px;font-weight:700;color:#38bdf8;flex-shrink:0;}
+  .pb-rules{display:flex;gap:8px;flex-wrap:wrap;}
+  .pb-rule{background:#0c2540;border:1px solid #0284c7;border-radius:4px;padding:2px 9px;font-size:8.5px;color:#7dd3fc;font-weight:600;}
+  .pb-rule.deny{background:#200c0c;border-color:#dc2626;color:#fca5a5;}
+  .pb-rule.allow{background:#0d2c1d;border-color:#059669;color:#6ee7b7;}
+
+  .telemetry-bar{margin-top:14px;border-radius:10px;border:1.5px solid #1e3a52;background:#091520;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .tel-icon{font-size:20px;}
+  .tel-title{font-size:10.5px;font-weight:700;color:#38bdf8;flex-shrink:0;}
+  .tel-flow{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .tel-node{border-radius:4px;padding:4px 9px;font-size:8.5px;font-weight:600;white-space:nowrap;}
+  .tel-arrow{color:#334155;font-size:13px;flex-shrink:0;}
+  .tn-act{background:#132033;color:#38bdf8;border:1px solid #0ea5e9;}
+  .tn-diag{background:#1a0e2e;color:#c4b5fd;border:1px solid #7c3aed;}
+  .tn-kv{background:#1c1205;color:#fcd34d;border:1px solid #d97706;}
+  .tn-nsg{background:#1f0808;color:#f87171;border:1px solid #dc2626;}
+  .tn-store{background:#1a0835;color:#c084fc;border:1px solid #9333ea;}
+  .tn-dash{background:#0b2218;color:#34d399;border:1px solid #059669;}
+
+  .sec-hdr{font-size:8.5px;color:#475569;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;padding-bottom:3px;border-bottom:1px solid #1e293b;}
+  .footer{text-align:center;margin-top:18px;font-size:9.5px;color:#334155;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="diagram-title">ACO804 · Capstone Security Architecture</div>
+  <div class="diagram-sub">Azure for Students &nbsp;·&nbsp; South Africa North &nbsp;·&nbsp; Student: Chizaram Prince Azubuike &nbsp;·&nbsp; 2026/ACO/15500</div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-swatch" style="background:#0ea5e9"></div>Network / VNet</div>
+    <div class="leg-item"><div class="leg-swatch" style="background:#dc2626"></div>NSG Deny Rule</div>
+    <div class="leg-item"><div class="leg-swatch" style="background:#7c3aed"></div>Storage (Encrypted)</div>
+    <div class="leg-item"><div class="leg-swatch" style="background:#d97706"></div>Key Vault (RBAC)</div>
+    <div class="leg-item"><div class="leg-swatch" style="background:#34d399"></div>Monitor / Telemetry</div>
+    <div class="leg-item"><div class="leg-swatch" style="background:#a78bfa"></div>Defender for Cloud</div>
+  </div>
+
+  <div class="sub-shell">
+    <div class="sub-label">☁ Azure for Students Subscription &nbsp;·&nbsp; $100 Credit &nbsp;·&nbsp; Policy-Governed</div>
+
+    <div class="sec-hdr" style="margin-top:6px;">Control Plane — Applied Globally Across Subscription</div>
+    <div class="ctrl-row">
+      <div class="ctrl-pill pill-policy">
+        <div class="icon">📋</div>
+        <div class="name">Azure Policy</div>
+        <div class="detail">Allowed Regions: South Africa North only<br>Require tag on resources (Course)<br>ASC Default Initiative</div>
+      </div>
+      <div class="ctrl-pill pill-defender">
+        <div class="icon">🛡️</div>
+        <div class="name">Defender for Cloud</div>
+        <div class="detail">Secure Score: N/A<br>Active Alerts: 0<br>Recommendations: None</div>
+      </div>
+      <div class="ctrl-pill pill-monitor">
+        <div class="icon">📊</div>
+        <div class="name">Azure Monitor</div>
+        <div class="detail">Activity Log: All admin ops<br>Create / Delete / Policy events<br>Full control-plane audit</div>
+      </div>
+      <div class="ctrl-pill pill-rbac">
+        <div class="icon">🔑</div>
+        <div class="name">Azure RBAC</div>
+        <div class="detail">Owner inherited from subscription<br>KV Secrets Officer (explicit)<br>Least-privilege model</div>
+      </div>
+    </div>
+
+    <div class="policy-banner">
+      <div class="pb-icon">⛔</div>
+      <div class="pb-title">Policy Guard-Rails Active:</div>
+      <div class="pb-rules">
+        <div class="pb-rule deny">DENY · East US Deploy</div>
+        <div class="pb-rule deny">DENY · Tag-less Resources</div>
+        <div class="pb-rule">AUDIT · ASC Default</div>
+        <div class="pb-rule allow">ALLOW · South Africa North</div>
+      </div>
+    </div>
+
+    <div class="tag-strip">
+      <div class="tag-label">📌 Mandatory Governance Tags (all Resource Groups)</div>
+      <div class="tags">
+        <span class="tag">Course = ACO804</span>
+        <span class="tag">StudentID = 2026/ACO/15500</span>
+        <span class="tag">Owner = Chizaram Prince Azubuike</span>
+        <span class="tag">Lab = [0–9]</span>
+        <span class="tag">DeleteAfter = 2026-06-28</span>
+      </div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:16px;">Data Plane — Resource Groups &amp; Deployed Services</div>
+    <div class="rg-grid">
+
+      <!-- RG: Network -->
+      <div class="rg-box rg-network">
+        <div class="rg-label">RG · LAB4-Network</div>
+        <div style="margin-top:12px;">
+          <div class="vnet">
+            <div class="vnet-label">🌐 LAB4-VNET &nbsp;·&nbsp; 10.0.0.0/16</div>
+            <div class="subnet">
+              <div class="subnet-name">🔳 default subnet</div>
+              <div class="subnet-cidr">10.0.0.0/24 · NSG attached ↓</div>
+            </div>
+            <div class="nsg">
+              <div class="nsg-header">🔒 NSG · Deny-SSH-RDP-Any</div>
+              <div class="nsg-rule">TCP 22 (SSH) · Any → Any · Priority 100</div>
+              <div class="nsg-rule">TCP 3389 (RDP) · Any → Any · Priority 100</div>
+              <div class="nsg-rule nsg-allow">65000 AllowVnetInBound (default)</div>
+              <div class="nsg-rule nsg-allow">65500 DenyAllInBound (default)</div>
+            </div>
+          </div>
+          <div class="svc svc-vm" style="margin-top:9px;">
+            <div class="svc-title">💻 ACO804-LAB5-VM <span style="font-size:8px;font-weight:400;color:#6ee7b7;">(LAB5-RG)</span></div>
+            <div class="svc-prop"><span class="dot">●</span> Ubuntu 24.04 · B2ats v2 · South Africa North</div>
+            <div class="svc-prop"><span class="dot">●</span> SSH Public-Key auth only · Public inbound: None</div>
+            <div class="svc-prop"><span class="dot" style="color:#ef4444">●</span> SSH timed out — NSG block validated ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RG: Storage -->
+      <div class="rg-box rg-storage">
+        <div class="rg-label">RG · LAB3-Storage</div>
+        <div style="margin-top:12px;">
+          <div class="svc svc-storage">
+            <div class="svc-title">🗄️ Storage Account · aco804lab3sa</div>
+            <div class="svc-prop"><span class="dot">●</span> Location: South Africa North (policy-enforced)</div>
+            <div class="svc-prop"><span class="dot">●</span> Secure Transfer Required: <strong style="color:#86efac">Enabled</strong></div>
+            <div class="svc-prop"><span class="dot">●</span> Min TLS Version: <strong style="color:#86efac">TLS 1.2</strong></div>
+            <div class="svc-prop"><span class="dot">●</span> Public Blob Access: <strong style="color:#f87171">Disabled</strong></div>
+            <div class="svc-prop"><span class="dot-lock">●</span> Blob Encryption: AES-256 at rest</div>
+          </div>
+          <div style="margin-top:9px;border-radius:6px;border:1px solid #6d28d9;background:#150b28;padding:8px 10px;">
+            <div style="font-size:9.5px;font-weight:700;color:#a78bfa;margin-bottom:5px;">📦 Container: private-data</div>
+            <div class="svc-prop"><span class="dot">●</span> Access Level: <strong style="color:#86efac">Private</strong> (no anonymous access)</div>
+            <div class="svc-prop"><span class="dot">●</span> SAS Tokens required for all reads/writes</div>
+          </div>
+          <div style="margin-top:9px;border-radius:6px;border:1px solid #dc2626;background:#1e0808;padding:7px 10px;">
+            <div style="font-size:8.5px;color:#fca5a5;">
+              <strong>⛔ Policy Block (Fig 3.1):</strong><br/>
+              Initial deploy to East US → RequestDisallowedByPolicy<br/>
+              Re-deployed to South Africa North ✓
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RG: Key Vault -->
+      <div class="rg-box rg-vault">
+        <div class="rg-label">RG · LAB9-KeyVault</div>
+        <div style="margin-top:12px;">
+          <div class="svc svc-vault">
+            <div class="svc-title">🔐 Key Vault · aco80415500lab9kv</div>
+            <div class="svc-prop"><span class="dot-lock">●</span> Permission Model: <strong style="color:#fcd34d">Azure RBAC</strong></div>
+            <div class="svc-prop"><span class="dot-lock">●</span> Soft-Delete: <strong style="color:#fcd34d">Enabled (90 days)</strong></div>
+            <div class="svc-prop"><span class="dot">●</span> Secret: ACO804-DUMMY-SECRET · Status: <strong style="color:#86efac">Enabled</strong></div>
+            <div class="svc-prop"><span class="dot-warn">●</span> Role: KV Secrets Officer → Chizaram</div>
+          </div>
+          <div style="margin-top:9px;border-radius:6px;border:1px solid #92400e;background:#1c1106;padding:8px 10px;">
+            <div style="font-size:9.5px;font-weight:700;color:#fbbf24;margin-bottom:5px;">RBAC Propagation Timeline</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="font-size:8.5px;color:#d97706;display:flex;align-items:center;gap:6px;"><span style="color:#ef4444">⛔</span>17:03 — RBAC error on Secrets page</div>
+              <div style="font-size:8.5px;color:#d97706;display:flex;align-items:center;gap:6px;"><span style="color:#fbbf24">⏳</span>17:11 — KV Certs Officer role assigned</div>
+              <div style="font-size:8.5px;color:#86efac;display:flex;align-items:center;gap:6px;"><span style="color:#34d399">✅</span>22:09 — IAM propagation confirmed</div>
+              <div style="font-size:8.5px;color:#86efac;display:flex;align-items:center;gap:6px;"><span style="color:#34d399">✅</span>22:18 — Secret created successfully</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RG: Governance -->
+      <div class="rg-box" style="background:#0d1117;border-color:#334155;">
+        <div class="rg-label" style="background:#334155;color:#e2e8f0;">RG · Governance &amp; Identity</div>
+        <div style="margin-top:12px;">
+          <div style="border-radius:8px;border:1px solid #1e3a8a;background:#0a1628;padding:9px 11px;margin-bottom:9px;">
+            <div style="font-size:10.5px;font-weight:700;color:#60a5fa;margin-bottom:5px;">🪪 IAM Role Assignments</div>
+            <div class="svc-prop" style="color:#93c5fd;"><span class="dot" style="color:#3b82f6">●</span>Owner — <em>inherited</em> from Subscription</div>
+            <div class="svc-prop" style="color:#93c5fd;"><span class="dot" style="color:#3b82f6">●</span>KV Secrets Officer — direct on Key Vault</div>
+            <div class="svc-prop" style="color:#93c5fd;"><span class="dot" style="color:#f59e0b">●</span>No over-privileged direct assignments</div>
+          </div>
+          <div style="border-radius:8px;border:1px solid #065f46;background:#052018;padding:9px 11px;margin-bottom:9px;">
+            <div style="font-size:10.5px;font-weight:700;color:#34d399;margin-bottom:5px;">📊 Monitor · Activity Log</div>
+            <div class="svc-prop"><span class="dot">●</span>All admin ops logged (create/delete/assign)</div>
+            <div class="svc-prop"><span class="dot">●</span>Policy evaluation events captured</div>
+            <div class="svc-prop"><span class="dot">●</span>90-day retention (default)</div>
+          </div>
+          <div style="border-radius:8px;border:1px solid #4c1d95;background:#140a28;padding:9px 11px;">
+            <div style="font-size:10.5px;font-weight:700;color:#c4b5fd;margin-bottom:5px;">🛡️ Defender for Cloud</div>
+            <div class="svc-prop"><span class="dot">●</span>Secure Score: N/A (no compute running)</div>
+            <div class="svc-prop"><span class="dot">●</span>Active Alerts: <strong style="color:#86efac">0</strong></div>
+            <div class="svc-prop"><span class="dot">●</span>Recommendations: <strong style="color:#86efac">None outstanding</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rg-grid -->
+
+    <!-- Telemetry bar -->
+    <div class="telemetry-bar">
+      <div class="tel-icon">🔁</div>
+      <div class="tel-title">Telemetry &amp; Audit Flow</div>
+      <div class="tel-flow">
+        <div class="tel-node tn-act">Activity Log</div>
+        <div class="tel-arrow">→</div>
+        <div class="tel-node tn-nsg">NSG Flow Logs</div>
+        <div class="tel-arrow">→</div>
+        <div class="tel-node tn-kv">Key Vault Audit</div>
+        <div class="tel-arrow">→</div>
+        <div class="tel-node tn-store">Storage Diagnostics</div>
+        <div class="tel-arrow">→</div>
+        <div class="tel-node tn-diag">Defender Signals</div>
+        <div class="tel-arrow">→</div>
+        <div class="tel-node tn-dash">Monitor Dashboard</div>
+      </div>
+    </div>
+
+  </div><!-- /sub-shell -->
+
+  <div class="footer">ACO804 · Securing Cloud Environments with Azure &nbsp;·&nbsp; Chizaram Prince Azubuike &nbsp;·&nbsp; 2026/ACO/15500 &nbsp;·&nbsp; All resources deleted post-lab</div>
+</div>
+</body>
+</html>

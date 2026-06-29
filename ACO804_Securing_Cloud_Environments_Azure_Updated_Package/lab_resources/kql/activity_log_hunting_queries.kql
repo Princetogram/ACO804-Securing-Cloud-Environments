@@ -1,0 +1,17 @@
+// ACO804 Azure Activity Log hunting examples for Log Analytics/Sentinel-style analysis.
+// Use only in authorized workspaces. If no workspace is available, read as pseudocode.
+
+AzureActivity
+| where OperationNameValue contains 'roleAssignments/write'
+| project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup, ResourceId
+| order by TimeGenerated desc
+
+AzureActivity
+| where OperationNameValue has_any ('Microsoft.Network/publicIPAddresses/write', 'Microsoft.Network/networkSecurityGroups/securityRules/write')
+| project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup, ResourceId
+| order by TimeGenerated desc
+
+AzureActivity
+| where ActivityStatusValue == 'Failed'
+| summarize FailedActions=count() by Caller, OperationNameValue
+| order by FailedActions desc

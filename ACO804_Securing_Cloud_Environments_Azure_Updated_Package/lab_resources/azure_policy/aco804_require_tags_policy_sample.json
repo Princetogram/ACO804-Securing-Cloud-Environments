@@ -1,0 +1,26 @@
+{
+  "properties": {
+    "displayName": "ACO804 - Require Course and Owner tags",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Training policy sample requiring Course and Owner tags on resources.",
+    "parameters": {},
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "field": "tags['Course']",
+            "exists": "false"
+          },
+          {
+            "field": "tags['Owner']",
+            "exists": "false"
+          }
+        ]
+      },
+      "then": {
+        "effect": "audit"
+      }
+    }
+  }
+}
